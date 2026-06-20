@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sikeeeee</title>
+<style>
+  :root {
+    --bg: #0d0d10;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* ---------- TEXT ---------- */
+  .text-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 1.5rem;
+    z-index: 3;
+  }
+
+  .word {
+    font-weight: 900;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(255,255,255,0.25);
+    opacity: 0;
+    transform: scale(0.2) rotate(-8deg);
+    will-change: transform, opacity;
+  }
+
+  .word.sike {
+    font-size: clamp(2.8rem, 14vw, 6rem);
+    background: linear-gradient(90deg, #ff5f6d, #ffc371);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .word.thought {
+    font-size: clamp(1.6rem, 8vw, 3rem);
+    color: #f4f4f4;
+  }
+
+  .emojis {
+    font-size: clamp(2rem, 10vw, 4rem);
+    opacity: 0;
+    transform: scale(0.2);
+  }
+
+  .word.show {
+    animation: explodeIn 0.55s cubic-bezier(.17,.89,.32,1.49) forwards,
+               wiggle 0.6s ease-in-out 0.55s 2;
+  }
+  .emojis.show {
+    animation: explodeIn 0.5s cubic-bezier(.17,.89,.32,1.49) forwards;
+  }
+
+  @keyframes explodeIn {
+    0%   { opacity: 0; transform: scale(0.2) rotate(-8deg); }
+    60%  { opacity: 1; transform: scale(1.15) rotate(3deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25%      { transform: rotate(-3deg); }
+    75%      { transform: rotate(3deg); }
+  }
+
+  .text-wrap.fade-out {
+    transition: opacity 0.7s ease;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---------- IMAGE ---------- */
+  .photo-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+  }
+
+  .photo {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    opacity: 0;
+    filter: blur(25px) brightness(0.7);
+    transform: scale(1.08);
+    transition: opacity 1.4s ease, filter 1.4s ease, transform 1.4s ease;
+  }
+
+  .photo.focus {
+    opacity: 1;
+    filter: blur(0px) brightness(1);
+    transform: scale(1);
+  }
+
+  .tap-hint {
+    position: absolute;
+    bottom: 28px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: rgba(255,255,255,0.55);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.4s;
+  }
+  .tap-hint.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <div class="photo-wrap">
+    <img class="photo" id="photo" src="picture-optimized.jpg" alt="The reveal" />
+  </div>
+
+  <div class="text-wrap" id="textWrap">
+    <div class="word sike" id="word1">Sikeeeee</div>
+    <div class="word thought" id="word2">You thought</div>
+    <div class="emojis" id="emojis">😂😂</div>
+  </div>
+
+  <div class="tap-hint" id="tapHint">tap anywhere to replay</div>
+
+</div>
+
+<script>
+  function runAnimation() {
+    const textWrap = document.getElementById('textWrap');
+    const word1 = document.getElementById('word1');
+    const word2 = document.getElementById('word2');
+    const emojis = document.getElementById('emojis');
+    const photo = document.getElementById('photo');
+    const tapHint = document.getElementById('tapHint');
+
+    // reset
+    [word1, word2, emojis].forEach(el => el.classList.remove('show'));
+    textWrap.classList.remove('fade-out');
+    textWrap.style.opacity = '';
+    photo.classList.remove('focus');
+    tapHint.classList.remove('show');
+
+    // force reflow so animations restart cleanly
+    void textWrap.offsetWidth;
+
+    setTimeout(() => word1.classList.add('show'), 150);
+    setTimeout(() => word2.classList.add('show'), 550);
+    setTimeout(() => emojis.classList.add('show'), 900);
+
+    // hold, then fade text and bring photo into focus
+    setTimeout(() => {
+      textWrap.classList.add('fade-out');
+      photo.classList.add('focus');
+    }, 2300);
+
+    setTimeout(() => {
+      tapHint.classList.add('show');
+    }, 3600);
+  }
+
+  document.addEventListener('DOMContentLoaded', runAnimation);
+  document.body.addEventListener('click', runAnimation);
+</script>
+
+</body>
+</html>
