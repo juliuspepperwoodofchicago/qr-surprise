@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Sikeeeee</title>
+<title>Happy Birthday Tobias</title>
 <style>
   :root {
     --bg: #0d0d10;
@@ -28,7 +28,19 @@
     text-align: center;
   }
 
-  /* ---------- TEXT ---------- */
+  canvas#confetti {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  canvas#confetti.show { opacity: 1; }
+
+  /* ---------- PRANK TEXT ---------- */
   .text-wrap {
     position: absolute;
     inset: 0;
@@ -124,16 +136,54 @@
     transform: scale(1);
   }
 
+  /* ---------- BIRTHDAY MESSAGE ---------- */
+  .birthday-wrap {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1.5rem 2.4rem;
+    z-index: 3;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+    background: linear-gradient(to top, rgba(0,0,0,0.65) 10%, rgba(0,0,0,0));
+  }
+
+  .birthday-wrap.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .birthday-text {
+    font-weight: 900;
+    font-size: clamp(1.8rem, 9vw, 3.2rem);
+    line-height: 1.15;
+    color: #fff;
+    text-shadow: 0 2px 18px rgba(0,0,0,0.45);
+    margin: 0;
+  }
+
+  .birthday-text .highlight {
+    background: linear-gradient(90deg, #ff9a9e, #fad0c4, #ffd97a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
   .tap-hint {
     position: absolute;
-    bottom: 28px;
+    top: 18px;
     left: 0;
     right: 0;
     text-align: center;
     color: rgba(255,255,255,0.55);
     font-size: 0.85rem;
     letter-spacing: 0.04em;
-    z-index: 3;
+    z-index: 5;
     opacity: 0;
     transition: opacity 0.6s ease 0.4s;
   }
@@ -148,10 +198,16 @@
     <img class="photo" id="photo" src="picture-optimized.jpg" alt="The reveal" />
   </div>
 
+  <canvas id="confetti"></canvas>
+
   <div class="text-wrap" id="textWrap">
     <div class="word sike" id="word1">Sikeeeee</div>
     <div class="word thought" id="word2">You thought</div>
     <div class="emojis" id="emojis">😂😂</div>
+  </div>
+
+  <div class="birthday-wrap" id="birthdayWrap">
+    <p class="birthday-text">Happy Birthday <span class="highlight">Tobias</span>! 🎉</p>
   </div>
 
   <div class="tap-hint" id="tapHint">tap anywhere to replay</div>
@@ -159,37 +215,126 @@
 </div>
 
 <script>
+  // ---------- Confetti ----------
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  let confettiPieces = [];
+  let confettiRunning = false;
+  let confettiRAF = null;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth * devicePixelRatio;
+    canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const colors = ['#ff5f6d', '#ffc371', '#ffd97a', '#7afcff', '#a685ff', '#ff8fab', '#9aff9c'];
+
+  function makePiece() {
+    return {
+      x: Math.random() * window.innerWidth,
+      y: -20 - Math.random() * window.innerHeight * 0.5,
+      size: 6 + Math.random() * 7,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      speedY: 2 + Math.random() * 3,
+      speedX: (Math.random() - 0.5) * 2,
+      rotation: Math.random() * 360,
+      rotationSpeed: (Math.random() - 0.5) * 10,
+      shape: Math.random() > 0.5 ? 'rect' : 'circle'
+    };
+  }
+
+  function startConfetti(duration = 4000) {
+    confettiPieces = Array.from({ length: 140 }, makePiece);
+    confettiRunning = true;
+    canvas.classList.add('show');
+    const start = performance.now();
+
+    function frame(now) {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      confettiPieces.forEach(p => {
+        p.y += p.speedY;
+        p.x += p.speedX;
+        p.rotation += p.rotationSpeed;
+        if (p.y > window.innerHeight + 20) {
+          p.y = -20;
+          p.x = Math.random() * window.innerWidth;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        if (p.shape === 'rect') {
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size / 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      if (now - start < duration) {
+        confettiRAF = requestAnimationFrame(frame);
+      } else {
+        // fade out then stop
+        canvas.classList.remove('show');
+        setTimeout(() => {
+          confettiRunning = false;
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }, 400);
+      }
+    }
+    cancelAnimationFrame(confettiRAF);
+    confettiRAF = requestAnimationFrame(frame);
+  }
+
+  // ---------- Main sequence ----------
   function runAnimation() {
     const textWrap = document.getElementById('textWrap');
     const word1 = document.getElementById('word1');
     const word2 = document.getElementById('word2');
     const emojis = document.getElementById('emojis');
     const photo = document.getElementById('photo');
+    const birthdayWrap = document.getElementById('birthdayWrap');
     const tapHint = document.getElementById('tapHint');
 
     // reset
+    cancelAnimationFrame(confettiRAF);
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    canvas.classList.remove('show');
     [word1, word2, emojis].forEach(el => el.classList.remove('show'));
     textWrap.classList.remove('fade-out');
-    textWrap.style.opacity = '';
     photo.classList.remove('focus');
+    birthdayWrap.classList.remove('show');
     tapHint.classList.remove('show');
 
-    // force reflow so animations restart cleanly
-    void textWrap.offsetWidth;
+    void textWrap.offsetWidth; // reflow, restart animations cleanly
 
+    // prank text in
     setTimeout(() => word1.classList.add('show'), 150);
     setTimeout(() => word2.classList.add('show'), 550);
     setTimeout(() => emojis.classList.add('show'), 900);
 
-    // hold, then fade text and bring photo into focus
+    // fade prank text, bring photo into focus
     setTimeout(() => {
       textWrap.classList.add('fade-out');
       photo.classList.add('focus');
     }, 2300);
 
+    // birthday message + confetti
+    setTimeout(() => {
+      birthdayWrap.classList.add('show');
+      startConfetti(4500);
+    }, 3300);
+
     setTimeout(() => {
       tapHint.classList.add('show');
-    }, 3600);
+    }, 4200);
   }
 
   document.addEventListener('DOMContentLoaded', runAnimation);
